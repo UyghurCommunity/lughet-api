@@ -1,4 +1,5 @@
 import { createLocalLughet, createLughetClient } from '../src/index.js';
+import { lexicon } from '../src/dataset.js';
 import { createWordGarden } from './motion.js';
 const $ = (id) => document.getElementById(id);
 const wordGarden = createWordGarden();
@@ -13,7 +14,7 @@ function renderEntries(data, query = '', operation = 'search') {
   $('results').replaceChildren();
   if (!data.length) {
     const empty = node('div', undefined, 'empty');
-    empty.append(node('p', 'No matching words in this small starter dataset. Try another term or prepare a sourced proposal for human review.'));
+    empty.append(node('p', 'No matching words. Try another term or prepare a sourced proposal for human review.'));
     if (query.trim() && ['search', 'suggest', 'word'].includes(operation)) {
       const url = new URL('./contribute.html', import.meta.url);
       url.searchParams.set('q', query.trim());
@@ -84,12 +85,8 @@ $('remote-form').addEventListener('submit', (event) => {
   } catch (error) { $('error').textContent = error.message; $('error').hidden = false; }
 });
 $('use-local').addEventListener('click', () => { if (!local) return; adapter = local; $('connection-status').textContent = 'Bundled dataset · local SDK'; run(); });
-async function initialize() {
-  try {
-    const result = await fetch(new URL('../data/lexicon.json', import.meta.url));
-    if (!result.ok) throw new Error('The bundled dataset could not be loaded.');
-    const dataset = await result.json(); local = createLocalLughet(dataset); adapter = local;
-    $('entry-count').textContent = dataset.entries.length; $('connection-status').textContent = 'Bundled dataset · local SDK'; run();
-  } catch (error) { $('error').textContent = error.message + ' Serve this folder over HTTP rather than opening the HTML file directly.'; $('error').hidden = false; $('connection-status').textContent = 'Dataset unavailable'; $('results').replaceChildren(node('p', 'Dataset unavailable.', 'empty')); }
-}
-initialize();
+local = createLocalLughet(lexicon);
+adapter = local;
+$('entry-count').textContent = lexicon.entries.length;
+$('connection-status').textContent = 'Bundled dataset · local SDK';
+run();

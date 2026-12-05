@@ -4,7 +4,7 @@ title: "[new] "
 body:
   - type: markdown
     attributes:
-      value: "This is a pending proposal. The 33 existing entries remain draft. Use the contribution page to prepare validated JSON, or complete the fields below. Do not paste copyrighted dictionary text without reuse permission."
+      value: "This is a pending proposal. Draft entries need native-speaker review. Use the contribution page to prepare validated JSON, or complete the fields below. Write the definition and examples yourself, and only submit material eligible for CC0 dedication."
   - type: input
     id: entry-id
     attributes:
@@ -29,7 +29,7 @@ body:
     id: part-of-speech
     attributes:
       label: Part of speech
-      options: [noun, verb, adjective, adverb, pronoun, numeral, interjection, conjunction, preposition, phrase, other]
+      options: [noun, verb, adjective, adverb, pronoun, numeral, interjection, conjunction, preposition, postposition, phrase, other]
     validations:
       required: true
   - type: textarea

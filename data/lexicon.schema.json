@@ -1,0 +1,279 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lughet dataset and review batch",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "metadata",
+        "entries"
+      ],
+      "properties": {
+        "metadata": {
+          "type": "object",
+          "required": [
+            "name",
+            "version",
+            "language",
+            "definitionLanguage",
+            "license",
+            "reviewStatus",
+            "createdAt",
+            "description",
+            "latinNote",
+            "sources"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string"
+            },
+            "definitionLanguage": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "latinNote": {
+              "type": "string"
+            },
+            "license": {
+              "const": "CC0-1.0"
+            },
+            "reviewStatus": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "reviewed"
+              ]
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date"
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/source"
+              }
+            }
+          }
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "source",
+        "needsNativeSpeakerReview",
+        "entries"
+      ],
+      "properties": {
+        "source": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/source"
+            },
+            {
+              "properties": {
+                "license": {
+                  "const": "CC0-1.0"
+                }
+              }
+            }
+          ]
+        },
+        "needsNativeSpeakerReview": {
+          "const": true
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/entry"
+              },
+              {
+                "properties": {
+                  "reviewStatus": {
+                    "const": "draft"
+                  },
+                  "reviewedBy": false,
+                  "reviewedAt": false
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "word",
+        "latin",
+        "partOfSpeech",
+        "definition",
+        "audioUrl",
+        "reviewStatus",
+        "sourceIds"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,60}$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1
+        },
+        "latin": {
+          "type": "string",
+          "description": "Latin lookup hint, not a normative transliteration standard."
+        },
+        "partOfSpeech": {
+          "type": "string"
+        },
+        "definition": {
+          "type": "string",
+          "description": "Original English editorial definition."
+        },
+        "audioUrl": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A recording URL when licensed audio is available."
+        },
+        "reviewStatus": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "reviewed"
+          ]
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "ug",
+              "en"
+            ],
+            "properties": {
+              "ug": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "en": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "related": {
+          "type": "object",
+          "description": "Related entries by ID.",
+          "properties": {
+            "synonyms": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,60}$"
+              }
+            },
+            "antonyms": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]{1,60}$"
+              }
+            }
+          }
+        },
+        "cyrillic": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Uyghur Cyrillic (USY) spelling."
+        },
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 60
+          }
+        },
+        "reviewedBy": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "description": "Public reviewer credit with consent."
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date",
+          "description": "UTC calendar date of human review."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "url",
+        "license",
+        "kind",
+        "attribution"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "license": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "attribution": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "@uyghurcommunity/lughet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A dependency-free Uyghur lexicon SDK with a local dataset adapter and HTTP API.",
   "type": "module",
   "main": "./src/index.js",
@@ -18,7 +18,10 @@
   },
   "files": [
     "src",
-    "data/lexicon.json",
+    "data",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "openapi.json",
     "LICENSE",
     "LICENSE-DATA",
     "README.md"
@@ -27,9 +30,10 @@
     "start": "node server.js",
     "test": "node --test",
     "generate:data": "node scripts/generate-data.mjs",
+    "export:data": "node scripts/export-data.mjs",
     "prepack": "node scripts/generate-data.mjs && node --test",
     "check:proposals": "node scripts/check-proposals.mjs",
-    "check": "node --check docs/contribute.js && node --check docs/proposals.js && node --check scripts/check-proposals.mjs"
+    "check": "node --check docs/contribute.js && node --check docs/proposals.js && node --check scripts/check-proposals.mjs && node --check scripts/export-data.mjs && node scripts/generate-data.mjs --check"
   },
   "engines": {
     "node": ">=20"

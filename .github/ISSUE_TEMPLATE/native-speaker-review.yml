@@ -1,0 +1,32 @@
+name: Native-speaker review
+description: Record a native-speaker review of one or more draft entries.
+title: "[review] "
+body:
+  - type: input
+    id: entry-ids
+    attributes:
+      label: Entry IDs or draft batch section
+      description: Identify the entries and the dataset version or commit you reviewed.
+    validations:
+      required: true
+  - type: textarea
+    id: language-review
+    attributes:
+      label: Language review
+      description: Check Uyghur spelling, meaning, part of speech, and examples. Check any Latin or Cyrillic forms and note regional variation. Identify specific corrections where needed.
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Optional public reviewer credit
+      description: Enter your preferred public name or GitHub handle only if you consent to it appearing with the entry.
+  - type: checkboxes
+    id: acknowledgments
+    attributes:
+      label: Reviewer acknowledgments
+      options:
+        - label: I am a native Uyghur speaker and reviewed the entries listed above.
+          required: true
+        - label: I wrote my feedback myself and have credited any compatible source.
+          required: true

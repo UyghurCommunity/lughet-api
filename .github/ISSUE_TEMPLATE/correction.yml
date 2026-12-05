@@ -1,5 +1,5 @@
 name: "تۈزىتىش / Entry correction"
-description: Propose a correction or example for an existing draft entry.
+description: Propose a correction or example for an existing entry.
 title: "[correction] "
 body:
   - type: markdown
@@ -9,7 +9,7 @@ body:
     id: entry-id
     attributes:
       label: Existing entry ID
-      description: Use an ID from the current 33-entry draft dataset.
+      description: Use an ID from the starter lexicon or expansion batch.
     validations:
       required: true
   - type: textarea

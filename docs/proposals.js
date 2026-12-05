@@ -1,6 +1,6 @@
 // Pure proposal validation. This workflow never edits the published lexicon.
 export const PROPOSAL_TYPES = ['new', 'correction', 'audio'];
-export const PARTS_OF_SPEECH = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'numeral', 'interjection', 'conjunction', 'preposition', 'phrase', 'other'];
+export const PARTS_OF_SPEECH = ['noun', 'verb', 'adjective', 'adverb', 'pronoun', 'numeral', 'interjection', 'conjunction', 'preposition', 'postposition', 'phrase', 'other'];
 export const LICENSES = ['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'permission', 'other'];
 const KEYS = ['schemaVersion', 'type', 'entryId', 'word', 'latin', 'partOfSpeech', 'definition', 'example', 'source', 'audio', 'notes', 'acknowledgments', 'reviewStatus'];
 const record = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
