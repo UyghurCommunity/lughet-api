@@ -13,7 +13,7 @@ Use a branch and open a pull request against `main`. Document the entry ID, what
 1. Ask a native Uyghur speaker to review spelling, meaning, part of speech, examples and translations, Latin and Cyrillic spellings, related entries, and any dialect or usage claims. Ask them to record what they reviewed and what needs correcting. [Native-speaker review form](.github/ISSUE_TEMPLATE/native-speaker-review.yml)
 2. Verify the source and the rights for each piece of material, and link the review and source in the data PR. Keep unresolved entries as `draft`.
 3. For a reviewed entry from the expansion batch, move the entry to `data/lexicon.json` and remove its batch copy in the same PR. Preserve its ID and source IDs, and keep the expansion source available in the combined dataset. Set `reviewStatus` to `reviewed`, `reviewedAt` to the UTC date of review, and `reviewedBy` to the reviewer’s approved public credit if they consent. For a starter entry, update it in place. Leave the original intake proposal pending as a record and link the promotion PR from the issue or proposal discussion.
-4. Regenerate and test the dataset.
+4. Bump `DATASET_VERSION` in `scripts/lexicon.mjs` when the data changes. It is separate from the package version, so a code-only release keeps the dataset version. Regenerate and test the dataset.
 
 ```sh
 npm run generate:data

@@ -18,7 +18,7 @@ function renderEntries(data, query = '', operation = 'search') {
     if (query.trim() && ['search', 'suggest', 'word'].includes(operation)) {
       const url = new URL('./contribute.html', import.meta.url);
       url.searchParams.set('q', query.trim());
-      const link = node('a', 'Propose a missing word ↗', 'inline-link'); link.href = url.href;
+      const link = node('a', 'Propose a missing word', 'inline-link with-next'); link.href = url.href;
       empty.append(link);
     }
     $('results').append(empty); return;
@@ -28,7 +28,7 @@ function renderEntries(data, query = '', operation = 'search') {
     const top = node('div', undefined, 'entry-top');
     const wordRow = node('div'); const word = node('bdi', entry.word, 'entry-word alkatip-basma'); word.lang = 'ug'; word.dir = 'rtl'; wordRow.append(word, node('span', entry.latin, 'entry-latin')); top.append(wordRow);
     const controls = node('div'); if (entry.reviewStatus) controls.append(node('span', entry.reviewStatus, 'draft'));
-    const copyButton = node('button', '⧉', 'entry-copy'); copyButton.type = 'button'; copyButton.setAttribute('aria-label', 'Copy ' + entry.word); copyButton.addEventListener('click', () => copy(entry.word)); controls.append(copyButton); top.append(controls); article.append(top);
+    const copyIcon = node('span', undefined, 'ic ic-copy'); copyIcon.setAttribute('aria-hidden', 'true'); const copyButton = node('button', undefined, 'entry-copy'); copyButton.append(copyIcon); copyButton.type = 'button'; copyButton.setAttribute('aria-label', 'Copy ' + entry.word); copyButton.addEventListener('click', () => copy(entry.word)); controls.append(copyButton); top.append(controls); article.append(top);
     if (entry.partOfSpeech) article.append(node('p', entry.partOfSpeech + ' · ' + entry.id, 'entry-grammar'));
     if (entry.definition) article.append(node('p', entry.definition));
     if (entry.sourceIds) { const details = node('details'); details.append(node('summary', 'Source & review status')); details.append(node('p', `Source: ${entry.sourceIds.join(', ')}. Status: ${entry.reviewStatus}. Audio: ${entry.audioUrl ? 'URL provided' : 'not supplied'}.`)); article.append(details); }
@@ -67,7 +67,7 @@ function operationChanged() {
   const operation = $('operation').value;
   $('query').disabled = operation === 'daily';
   $('query-label').textContent = operation === 'word' ? 'Entry ID, for example salam' : operation === 'suggest' ? 'A Uyghur or Latin prefix' : 'Word, Latin hint, or English meaning';
-  $('search-button').textContent = operation === 'daily' ? 'Show word ↗' : operation === 'word' ? 'Look up ↗' : 'Search ↗';
+  $('search-button').textContent = operation === 'daily' ? 'Show word' : operation === 'word' ? 'Look up' : 'Search';
   $('result-title').textContent = operation === 'daily' ? 'Word of the day' : operation === 'suggest' ? 'Suggestions' : operation === 'word' ? 'Dictionary entry' : 'Search results';
   run();
 }

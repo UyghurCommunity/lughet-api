@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Lughet API",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Read-only original Uyghur draft lexicon. Code is MIT and original data is CC0-1.0. Draft entries need native-speaker review. GET routes accept HEAD. OPTIONS supports public CORS.",
     "license": {
       "name": "MIT",

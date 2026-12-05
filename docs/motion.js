@@ -29,7 +29,9 @@ export function createWordGarden(doc = document, win = window) {
     button.disabled = motion.matches;
     button.setAttribute('aria-pressed', String(paused || motion.matches));
     button.setAttribute('aria-label', motion.matches ? 'Word garden motion follows your reduced-motion preference' : paused ? 'Play the word garden motion' : 'Pause the word garden motion');
-    icon.textContent = motion.matches || paused ? '▷' : 'Ⅱ';
+    const showPlay = motion.matches || paused;
+    icon.classList.toggle('ic-play', showPlay);
+    icon.classList.toggle('ic-pause', !showPlay);
     label.textContent = motion.matches ? 'Reduced motion' : paused ? 'Play motion' : 'Pause motion';
     if (!allowed || !inView) resetPointer();
     if (motion.matches || paused) revealAll();
