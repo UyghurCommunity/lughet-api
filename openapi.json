@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Lughet API",
-    "version": "0.1.0",
-    "description": "Read-only original draft Uyghur starter lexicon. Code is MIT; original data is CC0-1.0. GitHub Pages hosts the offline demo; HTTP endpoints require the supplied server or a function deployment. GET routes accept HEAD; OPTIONS supports public CORS.",
+    "version": "0.2.0",
+    "description": "Read-only original Uyghur draft lexicon. Code is MIT and original data is CC0-1.0. Draft entries need native-speaker review. GET routes accept HEAD. OPTIONS supports public CORS.",
     "license": {
       "name": "MIT",
       "identifier": "MIT"
@@ -12,7 +12,7 @@
   "servers": [
     {
       "url": "https://uyghurcommunity-lughet-api.vercel.app",
-      "description": "Public draft API"
+      "description": "Public API deployment (may serve an earlier version)"
     },
     {
       "url": "http://localhost:8787",
@@ -23,12 +23,12 @@
     "/v1/search": {
       "get": {
         "operationId": "search",
-        "summary": "Search words, Latin hints and English definitions",
+        "summary": "Search Arabic or Cyrillic spellings, Latin hints, IDs, and English definitions",
         "parameters": [
           {
             "name": "q",
             "in": "query",
-            "description": "Empty or omitted queries return an empty list.",
+            "description": "An omitted or empty query lists entries only when a tag or partOfSpeech filter is supplied.",
             "schema": {
               "type": "string",
               "maxLength": 80
@@ -43,11 +43,42 @@
               "maximum": 50,
               "default": 20
             }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "Zero-based offset in the sorted, filtered results.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "Filter by a topic slug, for example numbers.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "maxLength": 60
+            }
+          },
+          {
+            "name": "partOfSpeech",
+            "in": "query",
+            "description": "Filter by a part-of-speech slug, for example noun.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "maxLength": 60
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Success with dataset provenance.",
+            "description": "A page of results and provenance. meta.total counts all matches before pagination.",
             "content": {
               "application/json": {
                 "schema": {
@@ -433,6 +464,148 @@
           }
         }
       }
+    },
+    "/v1/stats": {
+      "get": {
+        "operationId": "stats",
+        "summary": "Count entries by review status, tag and part of speech",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success with dataset provenance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Stats"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/random": {
+      "get": {
+        "operationId": "random",
+        "summary": "Select a random entry. Responses are never cached",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success with dataset provenance.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Entry"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "A structured error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -455,7 +628,8 @@
             "pattern": "^[a-z0-9-]{1,60}$"
           },
           "word": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "latin": {
             "type": "string",
@@ -466,14 +640,14 @@
           },
           "definition": {
             "type": "string",
-            "description": "English editorial draft definition."
+            "description": "Original English editorial definition."
           },
           "audioUrl": {
             "type": [
               "string",
               "null"
             ],
-            "description": "No audio is supplied in the starter dataset."
+            "description": "A recording URL when licensed audio is available."
           },
           "reviewStatus": {
             "type": "string",
@@ -487,6 +661,76 @@
             "items": {
               "type": "string"
             }
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "ug",
+                "en"
+              ],
+              "properties": {
+                "ug": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                },
+                "en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "\\S"
+                }
+              }
+            }
+          },
+          "related": {
+            "type": "object",
+            "description": "Related entries by ID.",
+            "properties": {
+              "synonyms": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,60}$"
+                }
+              },
+              "antonyms": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]{1,60}$"
+                }
+              }
+            }
+          },
+          "cyrillic": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Uyghur Cyrillic (USY) spelling."
+          },
+          "tags": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+              "maxLength": 60
+            }
+          },
+          "reviewedBy": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S",
+            "description": "Public reviewer credit with consent."
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC calendar date of human review."
           }
         }
       },
@@ -561,6 +805,10 @@
           "timeZone": {
             "type": "string",
             "const": "UTC"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       },
@@ -583,6 +831,52 @@
               "message": {
                 "type": "string"
               }
+            }
+          }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "required": [
+          "totalEntries",
+          "byStatus",
+          "byTag",
+          "byPartOfSpeech"
+        ],
+        "properties": {
+          "totalEntries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "byStatus": {
+            "type": "object",
+            "required": [
+              "draft",
+              "reviewed"
+            ],
+            "properties": {
+              "draft": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reviewed": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "byTag": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "byPartOfSpeech": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
             }
           }
         }

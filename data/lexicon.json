@@ -31,6 +31,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "greetings"
       ]
     },
     {
@@ -43,6 +46,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -55,6 +61,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "family"
       ]
     },
     {
@@ -67,6 +76,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "family"
       ]
     },
     {
@@ -79,6 +91,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "family"
       ]
     },
     {
@@ -91,6 +106,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "home"
       ]
     },
     {
@@ -103,6 +121,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "food"
       ]
     },
     {
@@ -115,6 +136,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "food"
       ]
     },
     {
@@ -127,6 +151,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "food"
       ]
     },
     {
@@ -139,6 +166,10 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "calendar",
+        "time"
       ]
     },
     {
@@ -151,6 +182,10 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "calendar",
+        "time"
       ]
     },
     {
@@ -163,6 +198,10 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "calendar",
+        "time"
       ]
     },
     {
@@ -175,6 +214,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "time"
       ]
     },
     {
@@ -187,6 +229,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "time"
       ]
     },
     {
@@ -199,6 +244,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "school"
       ]
     },
     {
@@ -211,6 +259,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "school"
       ]
     },
     {
@@ -223,6 +274,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "body"
       ]
     },
     {
@@ -235,6 +289,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -247,6 +304,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -259,6 +319,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -271,6 +334,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -283,6 +349,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -295,6 +364,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -307,6 +379,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -319,6 +394,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -331,6 +409,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -343,6 +424,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -355,6 +439,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "everyday"
       ]
     },
     {
@@ -367,6 +454,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "adjectives"
       ]
     },
     {
@@ -379,6 +469,10 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "colours",
+        "adjectives"
       ]
     },
     {
@@ -391,6 +485,10 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "colours",
+        "adjectives"
       ]
     },
     {
@@ -403,6 +501,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "adjectives"
       ]
     },
     {
@@ -415,6 +516,9 @@
       "reviewStatus": "draft",
       "sourceIds": [
         "community-original-v1"
+      ],
+      "tags": [
+        "greetings"
       ]
     }
   ]

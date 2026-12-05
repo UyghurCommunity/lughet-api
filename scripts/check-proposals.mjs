@@ -2,10 +2,11 @@ import { readFile, readdir, realpath } from 'node:fs/promises';
 import { resolve, relative, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseProposal } from '../docs/proposals.js';
+import { readLexicon } from './lexicon.mjs';
 
 const root = fileURLToPath(new URL('../proposals/', import.meta.url));
 const allowedRoot = await realpath(root);
-const lexicon = JSON.parse(await readFile(new URL('../data/lexicon.json', import.meta.url), 'utf8'));
+const lexicon = await readLexicon();
 const options = { entryIds: lexicon.entries.map((entry) => entry.id) };
 const files = [];
 async function collect(path) {

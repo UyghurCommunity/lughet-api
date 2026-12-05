@@ -5,21 +5,35 @@ import { createLocalLughet, createLughetClient, normalizeLookup, LughetError } f
 import { lexicon } from '../src/dataset.js';
 import { handleRequest } from '../src/api.js';
 import { createServer } from '../server.js';
+import { readLexicon } from '../scripts/lexicon.mjs';
 const dictionary = createLocalLughet(lexicon);
 const api = (path, method = 'GET', options) => handleRequest(new Request('https://lughet.example' + path, { method }), options);
 
-test('the generated module matches the downloadable original dataset and provenance is complete', async () => {
-  const json = JSON.parse(await readFile(new URL('../data/lexicon.json', import.meta.url), 'utf8'));
-  assert.deepEqual(lexicon, json);
-  assert.equal(lexicon.entries.length, 33);
+test('the generated module combines the starter lexicon and separately sourced draft batch', async () => {
+  const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
+  const starter = await readJson('../data/lexicon.json');
+  const batch = await readJson('../data/lexicon-draft-v0.2.0.json');
+  assert.deepEqual(lexicon, await readLexicon());
+  assert.ok(starter.entries.length >= 33);
+  assert.equal(batch.needsNativeSpeakerReview, true);
+  assert.equal(batch.source.license, 'CC0-1.0');
+  assert.deepEqual(lexicon.entries, [...starter.entries, ...batch.entries]);
+  assert.ok(lexicon.entries.length >= 500);
   assert.equal(lexicon.metadata.license, 'CC0-1.0');
-  assert.equal(new Set(lexicon.entries.map((entry) => entry.id)).size, 33);
+  assert.equal(new Set(lexicon.entries.map((entry) => entry.id)).size, lexicon.entries.length);
   const sources = new Set(lexicon.metadata.sources.map((source) => source.id));
   for (const entry of lexicon.entries) {
-    assert.equal(entry.reviewStatus, 'draft');
-    assert.equal(entry.audioUrl, null);
+    assert.ok(['draft', 'reviewed'].includes(entry.reviewStatus));
+    assert.ok(entry.audioUrl === null || typeof entry.audioUrl === 'string');
     assert.ok(entry.sourceIds.length > 0 && entry.sourceIds.every((id) => sources.has(id)));
     assert.ok(/[\u0600-\u06ff]/u.test(entry.word));
+  }
+  assert.ok(batch.entries.every((entry) => entry.reviewStatus === 'draft'));
+  const numbers = lexicon.entries.filter((entry) => entry.tags?.includes('numbers'));
+  const ids = new Set(numbers.map((entry) => entry.id));
+  for (let value = 0; value <= 100; value++) assert.ok(ids.has('number-' + value));
+  for (const [tag, count] of [['days', 7], ['months', 12]]) {
+    assert.ok(lexicon.entries.filter((entry) => entry.tags?.includes(tag)).length >= count);
   }
 });
 test('lookup normalization supports Unicode forms and Latin hints without altering Uyghur letters', () => {
@@ -37,7 +51,7 @@ test('search covers Uyghur, Latin hints and English definitions with exact match
   const limited = dictionary.search('a', { limit: 2 });
   assert.equal(limited.data.length, 2);
   assert.ok(limited.meta.total > 2);
-  assert.equal(limited.meta.datasetVersion, '0.1.0');
+  assert.equal(limited.meta.datasetVersion, '0.2.0');
   assert.deepEqual(dictionary.search('   ').data, []);
   assert.deepEqual(dictionary.search('no-such-word').data, []);
 });
@@ -59,7 +73,7 @@ test('the local adapter snapshots input and does not expose mutable internal ent
   const result = adapter.getWord('salam'); result.data.word = 'changed'; result.meta.sources[0].title = 'changed';
   const metadata = adapter.metadata(); metadata.name = 'changed';
   assert.equal(adapter.getWord('salam').data.word, 'سالام');
-  assert.equal(adapter.metadata().name, 'Lughet starter lexicon');
+  assert.equal(adapter.metadata().name, 'Lughet lexicon');
   assert.notEqual(adapter.getWord('salam').meta.sources[0].title, 'changed');
   assert.throws(() => createLocalLughet({ metadata: {}, entries: [] }), TypeError);
 });
@@ -91,7 +105,7 @@ test('HTTP handler supports search, prefix suggestions, individual entries, heal
   assert.equal(search.headers.get('access-control-allow-origin'), '*');
   assert.equal((await api('/v1/suggest?q=sa').json()).data[0].id, 'salam');
   assert.equal((await api('/v1/words/salam').json()).data.id, 'salam');
-  assert.equal((await api('/health').json()).totalEntries, 33);
+  assert.equal((await api('/health').json()).totalEntries, lexicon.entries.length);
   const daily = api('/v1/word-of-the-day', 'GET', { now: new Date('2026-11-06T23:59:59Z') });
   assert.equal(daily.headers.get('cache-control'), 'public, max-age=1');
   assert.equal((await daily.json()).meta.date, '2026-11-06');
@@ -168,7 +182,8 @@ test('the actual Node HTTP server serves the API and static playground and denie
   assert.equal((await client.search('book')).data[0].id, 'kitab');
   assert.equal((await client.suggest('sa')).data[0].id, 'salam');
   const home = await fetch(base + '/'); assert.equal(home.status, 200); assert.ok((await home.text()).includes('id="playground"'));
-  const data = await fetch(base + '/data/lexicon.json'); assert.equal((await data.json()).entries.length, 33);
+  const data = await fetch(base + '/data/lexicon.json'); assert.equal(data.status, 200);
+  assert.ok((await data.json()).entries.some((entry) => entry.id === 'salam'));
   assert.equal((await fetch(base + '/.git/config')).status, 404);
   assert.equal((await fetch(base + '/server.js')).status, 404);
   assert.equal((await fetch(base + '/v1/search?q=s', { method: 'POST' })).status, 405);

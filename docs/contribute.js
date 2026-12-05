@@ -20,7 +20,7 @@ function updateContext() {
   const entry = lexicon.entries.find((item) => item.id === $('entryId').value.trim());
   const visible = $('type').value !== 'new' && entry;
   $('entry-context').hidden = !visible;
-  $('entry-context').textContent = visible ? `مەۋجۇت سۆز: ${entry.word} (${entry.id}) · ھازىرقى ھالەت: draft. بۇ جەدۋەل ئەسلى سۆزنى ئۆزگەرتمەيدۇ.` : '';
+  $('entry-context').textContent = visible ? `مەۋجۇت سۆز: ${entry.word} (${entry.id}) · ھازىرقى ھالەت: ${entry.reviewStatus}. بۇ جەدۋەل ئەسلى سۆزنى ئۆزگەرتمەيدۇ.` : '';
   if ($('type').value === 'audio') $('audio-section').open = true;
 }
 function readForm() {
@@ -102,7 +102,10 @@ function renderEntries() {
     const definition = element('p', 'definition', entry.definition); definition.dir = 'ltr'; definition.lang = 'en';
     const grammar = element('p', 'grammar', entry.partOfSpeech); grammar.dir = 'ltr';
     const details = element('details'); details.appendChild(element('summary', '', 'مەنبە ۋە تەكشۈرۈش ئۇچۇرى'));
-    details.appendChild(element('p', '', `ھالەت: ${entry.reviewStatus} · ئاۋاز: تەمىنلەنمىگەن`));
+    const status = element('p', '', `ھالەت: ${entry.reviewStatus}`);
+    if (entry.reviewedBy) status.append(' · ' + entry.reviewedBy);
+    if (entry.reviewedAt) status.append(' · ' + entry.reviewedAt);
+    details.appendChild(status);
     for (const id of entry.sourceIds) {
       const source = sources.get(id); if (!source) continue;
       const sourceLine = element('p'); sourceLine.appendChild(element('span', '', `${source.title} · ${source.license} · ${source.attribution}`));
@@ -115,6 +118,9 @@ function renderEntries() {
   }
 }
 $('entry-search').addEventListener('input', renderEntries); $('review-filter').addEventListener('change', renderEntries);
+const draftCount = lexicon.entries.filter((entry) => entry.reviewStatus === 'draft').length;
+$('draft-count').textContent = draftCount;
+$('draft-badge').textContent = `${draftCount} DRAFTS`;
 const params = new URLSearchParams(location.search), selected = lexicon.entries.find((entry) => entry.id === params.get('entry'));
 if (selected) fillForm(proposalFromEntry(selected, params.get('type') === 'audio' ? 'audio' : 'correction'));
 else if (params.has('q')) {

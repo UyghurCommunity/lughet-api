@@ -20,20 +20,24 @@ export function handleRequest(request, { now = new Date() } = {}) {
   try {
     const url = new URL(request.url);
     const pathname = url.pathname === '/api/index' || url.pathname === '/api' ? url.searchParams.get('__route') || '/health' : url.pathname;
-    const limitValue = url.searchParams.get('limit');
-    const options = { limit: limitValue === null ? undefined : limitValue };
+    const parameter = (name) => url.searchParams.get(name) ?? undefined;
+    const options = { limit: parameter('limit') };
     let result;
-    if (pathname === '/health') result = { status: 'ok', service: 'lughet', version: '0.1.0', datasetVersion: lexicon.metadata.version, totalEntries: lexicon.entries.length, reviewStatus: 'draft' };
-    else if (pathname === '/v1/search') result = dictionary.search(url.searchParams.get('q') || '', options);
+    if (pathname === '/health') result = { status: 'ok', service: 'lughet', version: '0.2.0', datasetVersion: lexicon.metadata.version, totalEntries: lexicon.entries.length, reviewStatus: lexicon.metadata.reviewStatus };
+    else if (pathname === '/v1/search') result = dictionary.search(parameter('q') ?? '', { ...options, offset: parameter('offset'), tag: parameter('tag'), partOfSpeech: parameter('partOfSpeech') });
     else if (pathname === '/v1/suggest') result = dictionary.suggest(url.searchParams.get('q') || '', options);
     else if (pathname === '/v1/word-of-the-day') result = dictionary.wordOfTheDay(now);
+    else if (pathname === '/v1/stats') result = dictionary.stats();
+    else if (pathname === '/v1/random') result = dictionary.random();
     else if (pathname.startsWith('/v1/words/')) {
       let id;
       try { id = decodeURIComponent(pathname.slice('/v1/words/'.length)); }
       catch { throw new LughetError('Malformed word ID.', 400, 'INVALID_ID'); }
       result = dictionary.getWord(id);
     } else return json({ error: { code: 'NOT_FOUND', message: 'Endpoint not found.' } }, 404, {}, head);
-    const cache = pathname === '/v1/word-of-the-day' ? { 'Cache-Control': 'public, max-age=' + Math.max(1, Math.min(300, Math.floor((Date.parse(now.toISOString().slice(0, 10) + 'T00:00:00Z') + 86400000 - now.getTime()) / 1000))) } : {};
+    let cache = {};
+    if (pathname === '/v1/random') cache = { 'Cache-Control': 'no-store' };
+    if (pathname === '/v1/word-of-the-day') cache = { 'Cache-Control': 'public, max-age=' + Math.max(1, Math.min(300, Math.floor((Date.parse(now.toISOString().slice(0, 10) + 'T00:00:00Z') + 86400000 - now.getTime()) / 1000))) };
     return json(result, 200, cache, head);
   } catch (error) {
     if (error instanceof LughetError) return json({ error: { code: error.code, message: error.message } }, error.status, {}, head);

@@ -1,29 +1,29 @@
 # لۇغەت · Lughet
 
-An open-source Uyghur starter lexicon, HTTP API, and JavaScript SDK by [UyghurCommunity](https://github.com/UyghurCommunity).
+An open-source Uyghur lexicon, HTTP API, and JavaScript SDK by [UyghurCommunity](https://github.com/UyghurCommunity).
 
-**Source release 0.1.0 · 33 original draft entries · no runtime dependencies**
+**Source version 0.2.0 · 500 original draft entries · no runtime dependencies**
 
 لۇغەت — ئۇيغۇرچە سۆزلەرنى ئىزدەش، تەكلىپ سۆزلەرنى ئېلىش ۋە كۈنلۈك سۆزنى كۆرسىتىش ئۈچۈن ياسالغان ئوچۇق مەنبەلىك قورال. بۇ دەسلەپكى سانلىق مەلۇمات مۇستەقىل تىل تەكشۈرۈشىدىن ئۆتمىگەن؛ تۈزىتىش ۋە تەكشۈرۈپ بېرىشنى قارشى ئالىمىز.
 
 ## Public API
 
-Verified live endpoint: **https://uyghurcommunity-lughet-api.vercel.app**
+Public deployment at **https://uyghurcommunity-lughet-api.vercel.app**
 
 ```bash
 curl "https://uyghurcommunity-lughet-api.vercel.app/v1/search?q=salam"
 ```
 
-The service currently serves 33 original draft entries, without authentication. The same SDK works offline using the bundled dataset.
+The public service needs no authentication. Check its `/health` endpoint for the deployed version and entry count. Run this source locally to try the v0.2.0 API and bundled dataset.
 
 ## What is included
 
-- Search by Uyghur word, Latin lookup hint, or English definition.
-- Prefix autocomplete, individual entry lookup, and a deterministic UTC word of the day.
+- Search across scripts and English definitions, with tag and part-of-speech filters and pagination.
+- Prefix autocomplete, individual entry lookup, a deterministic UTC word of the day, random entries, and dataset statistics.
 - Browser/Node local adapter and HTTP fetch client, with TypeScript declarations.
 - Read-only Node HTTP server and stateless Vercel adapter.
 - Static [playground](https://uyghurcommunity.github.io/lughet-api/) using bundled local data.
-- Downloadable [JSON dataset](data/lexicon.json) and [OpenAPI 3.1 document](openapi.json).
+- JSON and CSV exports, a JSON Schema for the data, and an [OpenAPI 3.1 document](openapi.json).
 - A browser-local [community contribution desk](https://uyghurcommunity.github.io/lughet-api/docs/contribute.html) for preparing sourced word, correction, example, and licensed pronunciation proposals for human review.
 
 **GitHub Pages serves the static demo, not the HTTP API.** The repository contains npm-ready package source; registry publication is a separate release step for an authorized npm scope owner.
@@ -40,9 +40,12 @@ Open <http://localhost:8787>. The same process serves the playground and API:
 
 ```bash
 curl 'http://localhost:8787/v1/search?q=salam'
+curl 'http://localhost:8787/v1/search?tag=numbers&partOfSpeech=numeral&limit=5&offset=5'
 curl 'http://localhost:8787/v1/suggest?q=sa&limit=5'
 curl 'http://localhost:8787/v1/words/salam'
 curl 'http://localhost:8787/v1/word-of-the-day'
+curl 'http://localhost:8787/v1/stats'
+curl 'http://localhost:8787/v1/random'
 curl 'http://localhost:8787/health'
 ```
 
@@ -68,6 +71,9 @@ console.log(result.meta.sources);
 const suggestions = dictionary.suggest('sa');
 const entry = dictionary.getWord('salam');
 const daily = dictionary.wordOfTheDay(new Date('2026-11-06T12:00:00Z'));
+const page = dictionary.search('', { tag: 'numbers', partOfSpeech: 'numeral', limit: 10, offset: 10 });
+const stats = dictionary.stats();
+const random = dictionary.random();
 ```
 
 After installing the package, use `@uyghurcommunity/lughet` and `@uyghurcommunity/lughet/data` as import paths. The local adapter snapshots its input; returned entries and metadata are defensive copies.
@@ -80,6 +86,8 @@ import { createLughetClient } from './src/index.js';
 const client = createLughetClient({ baseUrl: 'http://localhost:8787' });
 const result = await client.search('book', { limit: 5 });
 console.log(result.data[0].id); // kitab
+const stats = await client.stats();
+const random = await client.random();
 ```
 
 `baseUrl` is the deployment root without `/v1`; path prefixes are supported. Pass a custom `fetch` or an `AbortSignal` if needed. `LughetError` exposes `status` and `code` for HTTP and invalid-response errors. Connection errors and aborts propagate from fetch.
@@ -88,38 +96,53 @@ console.log(result.data[0].id); // kitab
 
 | Endpoint | Result |
 | --- | --- |
-| `GET /v1/search?q=...&limit=20` | Words matching a word, Latin hint, or definition; exact matches first. |
-| `GET /v1/suggest?q=...&limit=8` | Prefix matches containing ID, word, and Latin hint. |
+| `GET /v1/search?q=...&limit=20&offset=0` | Match a word, Latin hint, Cyrillic spelling, entry ID, or English definition. Accepts `tag` and `partOfSpeech` filters. |
+| `GET /v1/suggest?q=...&limit=8` | Arabic, Latin, or Cyrillic prefix matches containing ID, word, and Latin hint. |
 | `GET /v1/words/:id` | One full entry. |
 | `GET /v1/word-of-the-day` | A stable word for the current UTC date. |
+| `GET /v1/stats` | Total entries and counts by review status, tag, and part of speech. |
+| `GET /v1/random` | One randomly selected full entry. |
 | `GET /health` | Service status, versions, and total entry count. |
 
-Search/suggestions return `{ data: [], meta: {} }`; individual/daily words return `{ data: {}, meta: {} }`. Metadata contains dataset version, review status, entry count, and source records.
+Search and suggestions return `{ data: [], meta: {} }`. Individual words, stats, and random entries return `{ data: {}, meta: {} }`. Metadata contains the dataset version, review status, total entry count, and source records. Statistics use `totalEntries`, `byStatus`, `byTag`, and `byPartOfSpeech`. An entry with several tags counts once for each tag.
 
-Queries are limited to 80 UTF-16 code units. `limit` is an integer from 1 to 50. Empty queries return an empty list. Unknown IDs return 404, invalid values 400, and unsupported methods 405 with an `Allow` header. Errors use `{ error: { code, message } }`.
+Queries are limited to 80 UTF-16 code units. `limit` is an integer from 1 to 50 and `offset` is a non-negative safe integer. Search applies both filters, ranks exact and prefix matches first, then returns the requested page. `meta.total` counts matches before pagination. Empty search queries return an empty list unless a tag or part of speech is supplied. Filters accept a single case-insensitive slug such as `food` or `noun`. Unknown IDs return 404, invalid values 400, and unsupported methods 405 with an `Allow` header. Errors use `{ error: { code, message } }`.
 
-GET routes accept HEAD. OPTIONS returns public CORS headers. Successful responses cache for up to five minutes; daily-word caching stops at the next UTC boundary. No usage quota or production SLA is provided by this source release.
+GET routes accept HEAD. OPTIONS returns public CORS headers. Successful responses cache for up to five minutes. Daily-word caching stops at the next UTC boundary. Random responses use `Cache-Control: no-store`.
 
-`normalizeLookup()` applies NFKC, lowercasing, selected Arabic-character variant normalization, whitespace cleanup, and selected Latin diacritic folding. It changes lookup keys, never stored display text. It is not a full transliteration or spelling-correction tool.
+`normalizeLookup()` applies NFKC, lowercasing, selected Arabic-character variant normalization, whitespace cleanup, and Latin folding for `é`/`ë`, `ö`, and `ü`. Search and suggestions also match Arabic spellings with a missing initial or medial hamza. Stored spellings and definitions retain their original characters.
 
 ## Dataset and provenance
 
-`data/lexicon.json` is canonical. The starter vocabulary contains **original editorial definitions**, not copied dictionary content. Each record is marked `draft` and points to an original source record.
+`data/lexicon.json` holds the starter set. `data/lexicon-draft-v0.2.0.json` holds the expansion as a separate CC0 source batch. The generated SDK and local API expose both sets with their source records and review statuses.
 
 - Definitions are English.
-- Latin fields are lookup hints, not a normative transliteration standard.
-- Pronunciation audio is not provided; `audioUrl` is `null`.
-- Independent native-speaker review is requested before educational use.
+- Latin fields are editorial lookup hints. `cyrillic` is an optional USY spelling.
+- `examples` contains optional pairs with an Uyghur sentence (`ug`) and its English translation (`en`). `related.synonyms` and `related.antonyms` contain optional entry IDs.
+- `tags` holds optional topic slugs. Entries may include `reviewedBy` for reviewer credit with consent and `reviewedAt` for the UTC review date in YYYY-MM-DD format.
+- All 500 entries are `draft` with `audioUrl: null`. Native-speaker review is needed for the new headwords, senses, examples, Latin lookup hints, and USY spellings.
 - Original data: [CC0-1.0](LICENSE-DATA). Code: [MIT](LICENSE).
 
-After editing JSON, run:
+Build the generated SDK data after editing either source file.
 
 ```bash
 npm run generate:data
+npm run check
 npm test
 ```
 
-Generated `src/dataset.js` is committed so the package works without a build. Tests verify it matches the canonical JSON.
+Generated `src/dataset.js` is committed so the package works without a build. The generator validates field types, unique entry and source IDs, source references, and related-entry references. [JSON Schema](data/lexicon.schema.json)
+
+## Download dataset
+
+- **33 starter entries** with original definitions and topic tags. [Starter JSON](data/lexicon.json)
+- **467 expansion entries** in the separate batch, covering numbers 0–100, days, months, greetings, kinship, body, colours, food, home, school, common verbs and adjectives, and other everyday vocabulary. [Draft batch JSON](data/lexicon-draft-v0.2.0.json)
+- **500 combined entries** available as JSON or CSV from the clone. JSON includes source metadata. CSV preserves array and object fields as JSON inside cells.
+
+```sh
+npm run --silent export:data -- json > lughet-v0.2.0.json
+npm run --silent export:data -- csv > lughet-v0.2.0.csv
+```
 
 ## Deployment
 
@@ -141,6 +164,8 @@ The public deployment above uses this adapter. A fork still needs its own deploy
 
 ```bash
 npm test
+npm run check
+npm run check:proposals
 npm pack --dry-run --ignore-scripts
 ```
 
@@ -150,13 +175,13 @@ An authorized npm scope owner can inspect `npm pack`, then use `npm publish --ac
 
 ## Contributing
 
-Open an issue or pull request with the entry ID, proposed correction, and reasoning. Native-speaker review is especially useful. External sources need clear attribution and reuse permission; keep original entries distinguishable from imported collections. Keep `audioUrl: null` until an actual licensed recording is supplied.
+Open an issue or pull request with the entry ID, proposed correction, and reasoning. Follow the review and promotion procedure before changing an entry’s status. [Contributing guide](CONTRIBUTING.md)
 
 ## Community proposal workflow
 
-Open [the contribution desk](https://uyghurcommunity.github.io/lughet-api/docs/contribute.html), or `docs/contribute.html` on either the local Node server or a static HTTP server. The root `contribute.html` is a GitHub Pages alias; use the canonical docs/contribute.html path on the local Node server. No backend routes, API behavior, canonical entries, generated dataset, dataset version, or package version are changed by this contribution workflow.
+Open `docs/contribute.html` on the local Node or static HTTP server. The root `contribute.html` remains a GitHub Pages alias. [Hosted contribution desk](https://uyghurcommunity.github.io/lughet-api/docs/contribute.html)
 
-The Uyghur RTL page uses the existing ALKATIP Basma font and shows the current **33 draft entries**, including each entry's real review status and provenance. Search by Uyghur word, Latin hint, English definition, or ID. The reviewed-status filter currently returns no entries, because none has received independent human review. Existing recordings remain absent.
+The Uyghur RTL page uses the existing ALKATIP Basma font and shows entries from the starter and expansion sets, with their review status and provenance. Search by Uyghur word, Latin hint, English definition, or ID.
 
 An empty search or suggestion result offers a link to prepare a missing-word proposal. The search term is carried to the canonical contribution page as an editable hint: Arabic-script letters populate the word field, and a Latin-script query populates the Latin lookup hint. Definitions, provenance, licenses, and acknowledgments stay empty and require contributor input. Blank or invalid hints do not create a proposal. Unknown entry IDs also offer this path after a genuine not-found response.
 
@@ -168,15 +193,13 @@ After validation you can:
 
 1. Download a JSON proposal and open a pull request adding it under [`proposals/`](proposals/README.md).
 2. Open a prefilled GitHub Issue, inspect its contents, and press GitHub's submit button yourself. The application only prepares a URL; it never creates an issue or sends a proposal automatically. Long proposals use the JSON path rather than an oversized issue URL.
-3. Use the repository's [new-word](.github/ISSUE_TEMPLATE/word-proposal.yml), [correction](.github/ISSUE_TEMPLATE/correction.yml), or [licensed-audio](.github/ISSUE_TEMPLATE/audio.yml) issue forms directly.
+3. Use an issue form directly. [New word](.github/ISSUE_TEMPLATE/word-proposal.yml) · [Correction](.github/ISSUE_TEMPLATE/correction.yml) · [Native-speaker review](.github/ISSUE_TEMPLATE/native-speaker-review.yml) · [Licensed audio](.github/ISSUE_TEMPLATE/audio.yml)
 
 Keep public credits intentional and exclude private correspondence, tokens, and personal information. Browsing the contribution desk does not save drafts to local storage or a server. Drafts live only in this page and any form state your browser retains; download JSON before leaving if you need a portable copy. Opening a prepared GitHub Issue transfers its text to GitHub only when you follow that link.
 
 ### Maintainer review
 
-Proposals are intake records, separate from the published API. A maintainer must check the proposed spelling, meaning, part of speech, examples, and any usage or regional claims with a qualified human reviewer; trace the source; establish reuse rights and attribution; and verify recording ownership and speaker/recorder consent where applicable. The original dataset is CC0-1.0; a proposal citing CC-BY, CC-BY-SA, or separate permission does **not** establish that its content may be incorporated into a CC0 release. Incompatible or unclear rights must be resolved or the material excluded.
-
-Do not mark a proposal or entry as reviewed merely because automated checks pass. Only actual human review may justify a reviewed status. Accepting a proposal file or issue does not update entries. Any future accepted data change requires a separate reviewed canonical-data edit, regeneration, tests, and a release decision. This implementation leaves all **33 entries `draft` with `audioUrl: null`** and adds no invented contributions, recordings, or human reviews.
+Maintainers check the proposed language with a native speaker and establish that the material is eligible for CC0 dedication. Promotion to `reviewed` requires a separate data PR with documented review. [Maintainer workflow](CONTRIBUTING.md)
 
 ### Proposal checks
 

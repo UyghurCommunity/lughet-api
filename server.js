@@ -19,7 +19,7 @@ export function createServer() {
       let path;
       try { path = decodeURIComponent(url.pathname); } catch { response.writeHead(400); response.end('Invalid URL.'); return; }
       if (path === '/') path = '/index.html';
-      const allowed = path === '/index.html' || path.startsWith('/docs/') || path === '/data/lexicon.json' || path === '/openapi.json' || path === '/src/index.js' || path === '/src/dataset.js';
+      const allowed = path === '/index.html' || path.startsWith('/docs/') || path === '/data/lexicon.json' || path === '/data/lexicon-draft-v0.2.0.json' || path === '/data/lexicon.schema.json' || path === '/openapi.json' || ['/src/index.js', '/src/dataset.js', '/src/entry.js'].includes(path);
       const file = resolve(root, '.' + path);
       if (!allowed || !file.startsWith(root.endsWith(sep) ? root : root + sep) || !mime[extname(file)]) { response.writeHead(404); response.end('Not found.'); return; }
       const body = await readFile(file);
