@@ -26,7 +26,7 @@ The public service needs no authentication. Check its `/health` endpoint for the
 - JSON and CSV exports, a JSON Schema for the data, and an [OpenAPI 3.1 document](openapi.json).
 - A browser-local [community contribution desk](https://uyghurcommunity.github.io/lughet-api/docs/contribute.html) for preparing sourced word, correction, example, and licensed pronunciation proposals for human review.
 
-**GitHub Pages serves the static demo, not the HTTP API.** The repository contains npm-ready package source; registry publication is a separate release step for an authorized npm scope owner.
+**GitHub Pages serves the static demo, not the HTTP API.** The SDK is on npm as [`@uyghurcommunity/lughet`](https://www.npmjs.com/package/@uyghurcommunity/lughet).
 
 ## Run locally
 
@@ -55,7 +55,7 @@ For a static-only preview, run `python3 -m http.server 4173` and open <http://lo
 
 ## JavaScript SDK
 
-The source package name is `@uyghurcommunity/lughet`. Before an npm registry release, install this folder with `npm install /path/to/lughet-api`, or use relative imports from the clone.
+Install it with `npm install @uyghurcommunity/lughet`, or use relative imports from a clone.
 
 ### Work offline
 
@@ -171,7 +171,7 @@ npm pack --dry-run --ignore-scripts
 
 Tests include the actual Node server on an ephemeral loopback port, which requires permission to bind a local port. Other checks cover Unicode lookup, limits, defensive copies, dates, HTTP/CORS behavior, and the fetch client.
 
-An authorized npm scope owner can inspect `npm pack`, then use `npm publish --access public`. `prepack` regenerates data and runs tests. Package contents are explicitly restricted to source, canonical data, documentation, and licenses.
+Releases are published to npm by the **Release to npm** workflow when a GitHub release is created (tag `vX.Y.Z` matching `package.json`). `prepack` regenerates data and runs tests. Package contents are explicitly restricted to source, canonical data, documentation, and licenses.
 
 ## Contributing
 
