@@ -214,7 +214,7 @@ npm test
 
 ## Typography
 
-Uyghur demo text and dynamic word entries use the externally linked **ALKATIP Basma** font, with WOFF2, WOFF, and TTF fallbacks and `font-display: swap`. English and code keep explicit system and monospace font stacks. The `.alkatip-basma` helper provides RTL direction, bidi embedding, and line-height 2.2. No font binary is bundled; system fallbacks remain available if the external host cannot be reached.
+Uyghur demo text and dynamic word entries use **ALKATIP Basma** Regular and Bold through the shared [Uyghur Fonts](https://uyghurcommunity.github.io/uyghur-fonts/) stylesheets, which use an installed copy or the files at `db.onlinewebfonts.com`. The open-license Noto Naskh Arabic from the same project is the next fallback, before system fonts. English and code keep explicit system and monospace font stacks. The `.alkatip-basma` helper provides RTL direction, bidi embedding, and line-height 2.2. No font binary is bundled; system fallbacks remain available if the external host cannot be reached.
 
 ## Website motion controls
 
