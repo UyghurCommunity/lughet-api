@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- The npm package page now shows the current README, with `npm install @uyghurcommunity/lughet` instead of the earlier deferred-publication note.
+- Uyghur UI icons replace arrow and symbol characters on the demo and contribution pages. The dataset is unchanged at version 0.2.0.
+
 ## 0.2.0
 
 - Add 467 original CC0 entries in a separate expansion batch, for 500 total. All entries are drafts. New headwords, lookup hints, senses, examples, and Cyrillic spellings need native-speaker review.

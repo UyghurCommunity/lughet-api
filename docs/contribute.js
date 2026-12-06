@@ -109,7 +109,7 @@ function renderEntries() {
     for (const id of entry.sourceIds) {
       const source = sources.get(id); if (!source) continue;
       const sourceLine = element('p'); sourceLine.appendChild(element('span', '', `${source.title} · ${source.license} · ${source.attribution}`));
-      try { const url = new URL(source.url); if (['https:', 'http:'].includes(url.protocol)) { const link = element('a', '', 'مەنبە ↗'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceLine.append(' ', link); } } catch { /* Unknown source URLs remain plain text. */ }
+      try { const url = new URL(source.url); if (['https:', 'http:'].includes(url.protocol)) { const link = element('a', 'ext', 'مەنبە'); link.href = url.href; link.target = '_blank'; link.rel = 'noopener noreferrer'; sourceLine.append(' ', link); } } catch { /* Unknown source URLs remain plain text. */ }
       details.appendChild(sourceLine);
     }
     const actions = element('div', 'browse-entry-actions');

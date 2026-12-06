@@ -23,7 +23,7 @@ export function handleRequest(request, { now = new Date() } = {}) {
     const parameter = (name) => url.searchParams.get(name) ?? undefined;
     const options = { limit: parameter('limit') };
     let result;
-    if (pathname === '/health') result = { status: 'ok', service: 'lughet', version: '0.2.0', datasetVersion: lexicon.metadata.version, totalEntries: lexicon.entries.length, reviewStatus: lexicon.metadata.reviewStatus };
+    if (pathname === '/health') result = { status: 'ok', service: 'lughet', version: '0.2.1', datasetVersion: lexicon.metadata.version, totalEntries: lexicon.entries.length, reviewStatus: lexicon.metadata.reviewStatus };
     else if (pathname === '/v1/search') result = dictionary.search(parameter('q') ?? '', { ...options, offset: parameter('offset'), tag: parameter('tag'), partOfSpeech: parameter('partOfSpeech') });
     else if (pathname === '/v1/suggest') result = dictionary.suggest(url.searchParams.get('q') || '', options);
     else if (pathname === '/v1/word-of-the-day') result = dictionary.wordOfTheDay(now);

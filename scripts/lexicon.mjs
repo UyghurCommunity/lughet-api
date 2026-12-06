@@ -1,13 +1,16 @@
 import { readFile } from 'node:fs/promises';
 import { isRecord, validEntry, validSource } from '../src/entry.js';
 
+// The dataset keeps its own version, so a code-only package release does not
+// announce new data. Bump this when data/ changes.
+export const DATASET_VERSION = '0.2.0';
+
 const readJson = async (path) => JSON.parse(await readFile(new URL(path, import.meta.url), 'utf8'));
 
 export async function readLexicon() {
-  const [starter, batch, pkg] = await Promise.all([
+  const [starter, batch] = await Promise.all([
     readJson('../data/lexicon.json'),
     readJson('../data/lexicon-draft-v0.2.0.json'),
-    readJson('../package.json'),
   ]);
   if (!isRecord(starter.metadata) || !Array.isArray(starter.metadata.sources) || !Array.isArray(starter.entries)) {
     throw new TypeError('Invalid starter lexicon.');
@@ -37,6 +40,6 @@ export async function readLexicon() {
       if (!ids.has(id) || id === entry.id) throw new TypeError(`Invalid related entry ID ${id} on ${entry.id}.`);
     }
   }
-  const metadata = { ...starter.metadata, name: 'Lughet lexicon', version: pkg.version, description: 'Original editorial vocabulary, including a separately sourced expansion batch. Draft entries need native-speaker review.', sources };
+  const metadata = { ...starter.metadata, name: 'Lughet lexicon', version: DATASET_VERSION, description: 'Original editorial vocabulary, including a separately sourced expansion batch. Draft entries need native-speaker review.', sources };
   return { metadata, entries };
 }

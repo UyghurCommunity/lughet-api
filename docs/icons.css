@@ -1,0 +1,30 @@
+/* Uyghur UI icons (docs/icons, MIT, UyghurCommunity), drawn as CSS masks so they
+   take the current text colour. No arrow, emoji or symbol characters in the UI. */
+.ic{display:inline-block;flex:none;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.ic-external-link{-webkit-mask-image:url(icons/external-link.svg);mask-image:url(icons/external-link.svg)}
+.ic-arrow-down{-webkit-mask-image:url(icons/arrow-down.svg);mask-image:url(icons/arrow-down.svg)}
+.ic-arrow-left{-webkit-mask-image:url(icons/arrow-left.svg);mask-image:url(icons/arrow-left.svg)}
+.ic-arrow-right{-webkit-mask-image:url(icons/arrow-right.svg);mask-image:url(icons/arrow-right.svg)}
+.ic-download{-webkit-mask-image:url(icons/download.svg);mask-image:url(icons/download.svg)}
+.ic-copy{-webkit-mask-image:url(icons/copy.svg);mask-image:url(icons/copy.svg)}
+.ic-book{-webkit-mask-image:url(icons/book.svg);mask-image:url(icons/book.svg)}
+.ic-check{-webkit-mask-image:url(icons/check.svg);mask-image:url(icons/check.svg)}
+.ic-star-eight{-webkit-mask-image:url(icons/star-eight.svg);mask-image:url(icons/star-eight.svg)}
+.ic-play{-webkit-mask-image:url(icons/play.svg);mask-image:url(icons/play.svg)}
+.ic-pause{-webkit-mask-image:url(icons/pause.svg);mask-image:url(icons/pause.svg)}
+.ic-plus{-webkit-mask-image:url(icons/plus.svg);mask-image:url(icons/plus.svg)}
+.ic-minus{-webkit-mask-image:url(icons/minus.svg);mask-image:url(icons/minus.svg)}
+.ic-search{-webkit-mask-image:url(icons/search.svg);mask-image:url(icons/search.svg)}
+.ic-chevron-down{-webkit-mask-image:url(icons/chevron-down.svg);mask-image:url(icons/chevron-down.svg)}
+
+/* Icons drawn from CSS, so text set by JavaScript keeps them. */
+.ext::after,.with-next::after,.with-down::after,.with-download::after,.with-search::after{content:"";display:inline-block;flex:none;width:.95em;height:.95em;vertical-align:-.12em;margin-inline-start:.45em;background-color:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.ext::after{-webkit-mask-image:url(icons/external-link.svg);mask-image:url(icons/external-link.svg)}
+.with-down::after{-webkit-mask-image:url(icons/arrow-down.svg);mask-image:url(icons/arrow-down.svg)}
+.with-download::after{-webkit-mask-image:url(icons/download.svg);mask-image:url(icons/download.svg)}
+.with-search::after{-webkit-mask-image:url(icons/search.svg);mask-image:url(icons/search.svg)}
+/* Forward follows the reading direction: left in Uyghur, right in English. */
+.with-next::after{-webkit-mask-image:url(icons/arrow-right.svg);mask-image:url(icons/arrow-right.svg)}
+[dir=rtl] .with-next::after,.with-next[dir=rtl]::after{-webkit-mask-image:url(icons/arrow-left.svg);mask-image:url(icons/arrow-left.svg)}
+.book-icon .ic{width:.85em;height:.85em;vertical-align:0}
+.remote-options[open] summary .ic-chevron-down{transform:rotate(180deg)}

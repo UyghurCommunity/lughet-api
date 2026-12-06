@@ -1,6 +1,6 @@
 {
   "name": "@uyghurcommunity/lughet",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A dependency-free Uyghur lexicon SDK with a local dataset adapter and HTTP API.",
   "type": "module",
   "main": "./src/index.js",

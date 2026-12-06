@@ -2,7 +2,7 @@
 
 An open-source Uyghur lexicon, HTTP API, and JavaScript SDK by [UyghurCommunity](https://github.com/UyghurCommunity).
 
-**Source version 0.2.0 · 500 original draft entries · no runtime dependencies**
+**Source version 0.2.1 · 500 original draft entries · no runtime dependencies**
 
 لۇغەت — ئۇيغۇرچە سۆزلەرنى ئىزدەش، تەكلىپ سۆزلەرنى ئېلىش ۋە كۈنلۈك سۆزنى كۆرسىتىش ئۈچۈن ياسالغان ئوچۇق مەنبەلىك قورال. بۇ دەسلەپكى سانلىق مەلۇمات مۇستەقىل تىل تەكشۈرۈشىدىن ئۆتمىگەن؛ تۈزىتىش ۋە تەكشۈرۈپ بېرىشنى قارشى ئالىمىز.
 
@@ -14,7 +14,7 @@ Public deployment at **https://uyghurcommunity-lughet-api.vercel.app**
 curl "https://uyghurcommunity-lughet-api.vercel.app/v1/search?q=salam"
 ```
 
-The public service needs no authentication. Check its `/health` endpoint for the deployed version and entry count. Run this source locally to try the v0.2.0 API and bundled dataset.
+The public service needs no authentication. Check its `/health` endpoint for the deployed version and entry count. Run this source locally to try the v0.2.1 API and the v0.2.0 dataset.
 
 ## What is included
 
